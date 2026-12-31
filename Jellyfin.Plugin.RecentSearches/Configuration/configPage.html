@@ -1,0 +1,34 @@
+<div id="recentSearchesConfigPage" data-role="page" class="page type-interior pluginConfigurationPage" data-require="emby-input,emby-button">
+    <div data-role="content">
+        <div class="content-primary">
+            <h1>Recent Searches</h1>
+            <form id="recentSearchesConfigForm">
+                <div class="inputContainer">
+                    <label class="inputLabel inputLabelUnfocused" for="recentSearchesMax">Searches to keep per user</label>
+                    <input is="emby-input" id="recentSearchesMax" type="number" min="1" max="100" required />
+                </div>
+                <button is="emby-button" type="submit" class="raised button-submit block"><span>Save</span></button>
+            </form>
+        </div>
+    </div>
+    <script type="text/javascript">
+        (function () {
+            var pluginId = '63101c65-ab04-4c61-b61d-af45d800f254';
+            var page = document.querySelector('#recentSearchesConfigPage');
+
+            page.addEventListener('pageshow', function () {
+                ApiClient.getPluginConfiguration(pluginId).then(function (config) {
+                    page.querySelector('#recentSearchesMax').value = config.MaxEntries;
+                });
+            });
+
+            page.querySelector('#recentSearchesConfigForm').addEventListener('submit', function (e) {
+                e.preventDefault();
+                ApiClient.getPluginConfiguration(pluginId).then(function (config) {
+                    config.MaxEntries = parseInt(page.querySelector('#recentSearchesMax').value, 10);
+                    return ApiClient.updatePluginConfiguration(pluginId, config);
+                }).then(Dashboard.processPluginConfigurationUpdateResult);
+            });
+        })();
+    </script>
+</div>
